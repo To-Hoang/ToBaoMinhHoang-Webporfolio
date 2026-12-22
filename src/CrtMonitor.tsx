@@ -73,7 +73,11 @@ function CurvedScanlines() {
   return <canvas className="crt-scanlines" ref={scanlines} />;
 }
 
-export function CrtMonitor({ children }: { children: ReactNode }) {
+export function CrtMonitor({ children, powered, onPowerToggle }: {
+  children: ReactNode;
+  powered: boolean;
+  onPowerToggle: () => void;
+}) {
   const [barrelMap] = useState(createBarrelMap);
   const [filterSize, setFilterSize] = useState({ width: 0, height: 0 });
   const screen = useRef<HTMLElement>(null);
@@ -124,9 +128,9 @@ export function CrtMonitor({ children }: { children: ReactNode }) {
         </defs>
       </svg>
 
-      <div className="monitor-housing">
+      <div className={"monitor-housing" + (powered ? "" : " powered-off")}>
         <div className="monitor-bezel">
-          <main className="terminal" ref={screen} data-warp={warpReady ? "active" : undefined}>
+          <main className="terminal" ref={screen} data-warp={warpReady ? "active" : undefined} inert={!powered}>
             {children}
             <div className="crt-glass-effects" aria-hidden="true">
               <div className="crt-glare" />
@@ -138,15 +142,24 @@ export function CrtMonitor({ children }: { children: ReactNode }) {
           </main>
         </div>
 
-        <div className="monitor-controls" aria-hidden="true">
-          <span className="monitor-control-label">5D / T-05</span>
-          <div className="monitor-speaker" />
-          <div className="monitor-indicator">
-            <span className="monitor-power-light" />
-            <span>POWER</span>
-          </div>
-          <div className="monitor-dial-well"><span className="monitor-dial" /></div>
-          <div className="monitor-vents" />
+        <div className="monitor-controls">
+          <span className="monitor-control-label" aria-hidden="true">5D / T-05</span>
+          <div className="monitor-speaker" aria-hidden="true" />
+          <button
+            className="monitor-power-button"
+            type="button"
+            aria-label="Monitor power"
+            aria-pressed={powered}
+            title={powered ? "Turn monitor off" : "Turn monitor on"}
+            onClick={onPowerToggle}
+          >
+            <span className="monitor-indicator">
+              <span className="monitor-power-light" aria-hidden="true" />
+              <span>POWER</span>
+            </span>
+            <span className="monitor-dial-well" aria-hidden="true"><span className="monitor-dial" /></span>
+          </button>
+          <div className="monitor-vents" aria-hidden="true" />
         </div>
       </div>
     </div>

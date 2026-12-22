@@ -23,6 +23,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const [destination, setDestination] = useState<ArchivePath | null>(screen === "boot" ? null : screen);
   const [wipe, setWipe] = useState<WipeStage | null>(null);
+  const [screenPowered, setScreenPowered] = useState(true);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menu = useRef<HTMLElement>(null);
@@ -65,7 +66,7 @@ export default function App() {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if (wipe || screen === "boot" || event.defaultPrevented || event.isComposing ||
+      if (!screenPowered || wipe || screen === "boot" || event.defaultPrevented || event.isComposing ||
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target instanceof HTMLElement &&
           event.target.closest("input, textarea, select, button, summary, [contenteditable]")) return;
@@ -100,7 +101,7 @@ export default function App() {
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [screen, wipe, mobileMenuOpen]);
+  }, [screen, wipe, mobileMenuOpen, screenPowered]);
 
   function enterArchive() {
     try {
@@ -140,7 +141,7 @@ export default function App() {
   const page = screen === "boot" ? null : archivePage(screen);
 
   return (
-    <CrtMonitor>
+    <CrtMonitor powered={screenPowered} onPowerToggle={() => setScreenPowered((powered) => !powered)}>
       <div className="crt-content" inert={wipe !== null}>
         {screen === "boot" && <BootSequence onEnter={enterArchive} />}
         {screen !== "boot" && page && (
